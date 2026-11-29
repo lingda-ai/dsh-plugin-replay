@@ -90,3 +90,83 @@ test('会话 id 来自 props 的多个可能位置', () => {
   assert.equal(__test.pickSessionId({ sessionId: 'b' }), 'b')
   assert.equal(__test.pickSessionId({}), null)
 })
+
+// ── 右栏契约 ──────────────────────────────────────────────────────────
+// 这一组是 0.1.1 最该有却没有的东西：面板"登记了"和"挂上了"是两件事。
+// 只 register 不 inject，等于提供了组件却没有座位——线上表现就是 tab 在、点开空白。
+
+function fakeCtx(localeId) {
+  const calls = { register: [], inject: [] }
+  const tabs = {
+    register: (definition) => {
+      calls.register.push(definition)
+      return () => {}
+    },
+  }
+  const slots = {
+    inject: (name, factory) => {
+      calls.inject.push(name)
+      // 宿主行为：注入后才调用 factory 拿组件并登记座位
+      const component = factory()
+      assert.equal(typeof component, 'function', `座位 ${name} 必须拿到组件`)
+      return () => {}
+    },
+    register: () => () => {},
+  }
+  const ctx = {
+    get: (name) => (name === 'sidebarRightTabs' ? tabs : name === 'slots' ? slots
+      : name === 'locale' ? { getLocale: () => localeId } : null),
+    effect: (fn) => fn() && undefined,
+  }
+  return { ctx, calls }
+}
+
+test('tab 登记字段与宿主约定一致（priority/keepMounted/guide 数组）', () => {
+  const definition = load()
+  const { apply, __test } = definition.factory((name) => (name === 'react' ? fakeReact : null))
+  const { ctx, calls } = fakeCtx('zh-CN')
+  apply(ctx)
+  assert.equal(calls.register.length, 1)
+  const definition0 = calls.register[0]
+  assert.equal(definition0.kind, 'replay.blackbox')
+  assert.equal(definition0.priority, 'extension')
+  assert.equal(definition0.keepMounted, false)
+  assert.ok(Array.isArray(definition0.guide), 'guide 必须是数组（对象会被宿主忽略）')
+  assert.equal(definition0.guide[0].id, 'replay.open')
+  assert.equal(typeof definition0.guide[0].title, 'function')
+  assert.equal(definition0.title(), __test.DICT.zh.title)
+})
+
+test('正文与标题两个 seat 都走 inject，key 与 tab id 一致', () => {
+  const definition = load()
+  const { apply } = definition.factory((name) => (name === 'react' ? fakeReact : null))
+  const { ctx, calls } = fakeCtx('zh-CN')
+  apply(ctx)
+  assert.deepEqual(calls.inject, ['sidebar.right.pane.tab', 'sidebar.right.pane.tab.title'])
+})
+
+test('没有宿主服务时 apply 不抛（降级而不是崩）', () => {
+  const definition = load()
+  const { apply } = definition.factory((name) => (name === 'react' ? fakeReact : null))
+  assert.doesNotThrow(() => apply({}))
+  assert.doesNotThrow(() => apply({ get: () => null }))
+  // 只有 tabs 没有 slots：允许（只剩 tab 标题），仍不应抛
+  assert.doesNotThrow(() => apply({ get: (name) => (name === 'sidebarRightTabs' ? { register: () => () => {} } : null) }))
+})
+
+test('语言按宿主 locale 切换，英文机器给英文', () => {
+  const definition = load()
+  const { __test } = definition.factory((name) => (name === 'react' ? fakeReact : null))
+  assert.equal(__test.detectLocale({ get: () => ({ getLocale: () => 'en-US' }) }), 'en')
+  assert.equal(__test.detectLocale({ get: () => ({ getLocale: () => ({ id: 'zh-CN' }) }) }), 'zh')
+  assert.equal(__test.detectLocale({}), 'zh')
+  assert.equal(__test.DICT.en.title, 'Black Box')
+  // 两本字典的键必须完全相同，否则切语言会掉字段
+  assert.deepEqual(Object.keys(__test.DICT.zh).sort(), Object.keys(__test.DICT.en).sort())
+})
+
+test('包声明了右栏模块依赖，否则 client 不会被挂载', () => {
+  const pkg = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'))
+  assert.deepEqual(pkg.dsh.client.inject, ['@deepseek-ai/dsh-client-ui-sidebar-right'])
+  assert.equal(pkg.dsh.client.platform, 'web')
+})

@@ -117,15 +117,21 @@ export function apply(ctx, config = {}) {
     } catch {}
   }
 
-  // 路由：有 webServer 才有 HTTP 查询（面板要用），没有就只做落盘。
+  /**
+   * 路由：webServer 是"晚到"服务。
+   *
+   * 0.1.2 的教训：apply 里直接 ctx.get('webServer') 拿到的是 null——插件先于
+   * webserver 装配，服务还没 provide，于是路由永远不注册，面板请求全 404。
+   * 用 ctx.inject(names, cb) 等到服务出现再挂，缺它就一直只落盘（不影响记账）。
+   */
   try {
-    const webServer = typeof ctx.get === 'function' ? ctx.get('webServer') : ctx.webServer
-    if (webServer && typeof webServer.register === 'function') {
-      if (typeof ctx.effect === 'function') ctx.effect(() => webServer.register(route))
-      else {
-        webServer.register(route)
-        ctx.on('dispose', cleanup)
-      }
+    if (typeof ctx.inject === 'function') {
+      ctx.inject(['webServer'], (inner) => {
+        const webServer = inner.webServer ?? (typeof inner.get === 'function' ? inner.get('webServer') : null)
+        if (!webServer || typeof webServer.register !== 'function') return
+        if (typeof inner.effect === 'function') inner.effect(() => webServer.register(route))
+        else webServer.register(route)
+      })
     }
   } catch {
     /* 没有路由能力：只做落盘，不提供服务 */
