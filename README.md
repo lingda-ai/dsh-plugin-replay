@@ -1,3 +1,6 @@
+> **本仓已合仓至 [lingda-ai/skyport-kit](https://github.com/lingda-ai/skyport-kit)**（2026-11-30）。
+> 后续开发与发版在合仓进行；本仓保留历史与已发布版本，不再更新。
+
 # 黑匣子 · dsh-plugin-replay
 
 > 灵搭「空港」套件的记录岗位。把一次会话还原成**时间轴上的每一步**：
