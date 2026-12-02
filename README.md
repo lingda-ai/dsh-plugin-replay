@@ -21,8 +21,10 @@
 
 ```bash
 # 在 DSH profile 目录里
-dsh plugin add @lingda-ai/dsh-plugin-replay
+dsh plugin --profile web add @lingda-ai/dsh-plugin-replay
 ```
+
+插件入口导出 `apply(ctx)`；装好之后在 DSH 的插件中心就能看到它的面板，卸载不影响宿主里其它插件。
 
 或写进 profile 的 `dsh.profile.bundles`：
 
