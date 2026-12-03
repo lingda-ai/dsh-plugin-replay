@@ -1,10 +1,15 @@
-> **本仓是 [lingda-ai/skyport-kit](https://github.com/lingda-ai/skyport-kit) 的只读镜像**，由合仓在发版前自动同步（自 2026-12-02 起）。
-> 请勿在本仓直接改代码或提 PR，改动会在下次同步被覆盖；Issue 与 PR 请提到合仓。
-> **收录声明 / Listing statement**：本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
-> This project authorizes DSH Plugin (https://dsh-plugin.org/) to list this repository and display its plugin information.
-> 分类 / Category：会话与消息（`session`）
-
 # 黑匣子 · dsh-plugin-replay
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+This project authorizes DSH Plugin (https://dsh-plugin.org/) to list this repository and display its plugin information.
+
+分类 / Category：会话与消息（`session`）
+
+> 安装包：`@lingda-ai/dsh-plugin-replay`
+> 发版归属：本仓是 npm 上 `@lingda-ai/dsh-plugin-replay` 的归属仓库；日常开发与发版在合仓 [lingda-ai/skyport-kit](https://github.com/lingda-ai/skyport-kit/tree/main/packages/replay) 进行，发版时自动同步到本仓。Issue 与 PR 请提到合仓。
+> 国内镜像：[Gitee](https://gitee.com/linzhengtong/dsh-plugin-replay)（访问更快，内容与主干同源）
+
 
 > 灵搭「空港」套件的记录岗位。把一次会话还原成**时间轴上的每一步**：
 > 做了什么、花了多少、成没成。只记结构，不记内容；默认全本地。
