@@ -122,6 +122,11 @@ node scripts/verify-real-host.mjs --profile replay-check   # 真机链路
 测试里最重要的一组是 `test/privacy.test.mjs`：塞满密钥、绝对路径、SQL、代码片段的事件进去，
 然后读**落盘原文**逐个确认这些东西不在文件里。这组失败就不该发版。
 
+## 装不上？进群
+
+- 微信搜一搜公众号 **「灵搭AI」**，关注后回复 **「群」** 拿入群方式（公众号码是静态码，不会过期）
+- 用法问题请开 [Discussions](https://github.com/lingda-ai/dsh-desktop/discussions)，答案能被搜到，不用在群里反复问
+
 ## 许可
 
 Apache-2.0 © LingDaAi
