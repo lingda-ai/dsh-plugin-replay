@@ -25,6 +25,14 @@
 | **热点** | 钱花在谁身上——按"谁触发的模型调用"归因，按模型看调用量 |
 | **对比** | 两次会话并排：步数、成本、失败数差在哪，结论由规则给出 |
 
+## 在 DSH Desktop 里长什么样
+
+![空港套件五个面板的位置](docs/assets/panel-map.png)
+
+> 布局示意：本插件是任务详情里的「黑匣子 · 时间轴」，标出最贵 / 最慢的一步。真实渲染随版本与窗口宽度调整。
+
+和它常一起装的是：[账本](https://github.com/lingda-ai/dsh-plugin-ledger)、[空港](https://github.com/lingda-ai/dsh-plugin-skyport)。想一次装齐就直接用元包 [空港套件](https://github.com/lingda-ai/dsh-plugin-skyport-kit)。
+
 ## 安装
 
 ```bash
