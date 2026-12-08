@@ -27,7 +27,7 @@
 
 ## 在 DSH Desktop 里长什么样
 
-![黑匣子 · 时间轴](docs/assets/panel.png)
+![黑匣子 · 时间轴](https://cdn.jsdelivr.net/gh/lingda-ai/dsh-plugin-replay@main/docs/assets/panel.png)
 
 > 真实渲染：2 步的逐步成本，最贵一步 ¥0.0119，仅结构不含内容。实测环境：DeepSeek Harness 0.2.3-alpha.3 的 web profile + 本插件 0.1.x，安装步骤、验证结论与踩坑记录见 [dsh-desktop/docs/verified-install.md](https://github.com/lingda-ai/dsh-desktop/blob/main/docs/verified-install.md)。
 
