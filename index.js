@@ -123,25 +123,34 @@ export function apply(ctx, config = {}) {
   }
 
   /**
-   * 路由：webServer 是"晚到"服务。
+   * 路由：webServer 是“晚到”服务。
    *
-   * 0.1.2 的教训：apply 里直接 ctx.get('webServer') 拿到的是 null——插件先于
-   * webserver 装配，服务还没 provide，于是路由永远不注册，面板请求全 404。
-   * 用 ctx.inject(names, cb) 等到服务出现再挂，缺它就一直只落盘（不影响记账）。
+   * 0.3 的运行时 ctx.inject([...], cb) 只对调用时已存在的服务生效，晚到的
+   * webServer 不会触发回调，面板请求就会 404。这里改为监听服务注册事件，
+   * 按名称晚绑定；没有 webServer 时仍然只落盘记账。
    */
-  try {
-    if (typeof ctx.inject === 'function') {
-      ctx.inject(['webServer', 'connection?'], (inner) => {
-        const webServer = inner.webServer ?? (typeof inner.get === 'function' ? inner.get('webServer') : null)
-        connection = inner.connection ?? (typeof inner.get === 'function' ? inner.get('connection') : null)
-        if (!webServer || typeof webServer.register !== 'function') return
-        if (typeof inner.effect === 'function') inner.effect(() => webServer.register(route))
-        else webServer.register(route)
+  const watch = (serviceName, handler) => {
+    let last = null
+    try {
+      const current = typeof ctx.get === 'function' ? ctx.get(serviceName) : null
+      if (current) { last = current; handler(current) }
+    } catch {}
+    if (typeof ctx.on === 'function') {
+      const off = ctx.on('internal/service', (changed, value) => {
+        if (changed !== serviceName || !value || value === last) return
+        last = value
+        handler(value)
       })
+      if (typeof ctx.effect === 'function') ctx.effect(() => off)
     }
-  } catch {
-    /* 没有路由能力：只做落盘，不提供服务 */
   }
+
+  watch('connection', (value) => { connection = value })
+  watch('webServer', (webServer) => {
+    if (!webServer || typeof webServer.register !== 'function') return
+    const dispose = webServer.register(route)
+    if (typeof ctx.effect === 'function') ctx.effect(() => () => { try { dispose?.() } catch {} })
+  })
 
   if (typeof ctx.effect === 'function') ctx.effect(() => cleanup)
   else ctx.on('dispose', cleanup)
