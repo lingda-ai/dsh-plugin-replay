@@ -1,0 +1,71 @@
+{
+  "name": "dsh-plugin-replay",
+  "version": "0.1.21",
+  "description": "无 scope 安装名：黑匣子会话回放（依赖 @lingda-ai/dsh-plugin-replay）。",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lingda-ai/dsh-plugin-replay.git"
+  },
+  "homepage": "https://github.com/lingda-ai/dsh-plugin-replay#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "replay",
+    "session-replay",
+    "observability",
+    "trace",
+    "cost",
+    "audit",
+    "cost-hotspot",
+    "alias"
+  ],
+  "engines": {
+    "node": ">=22.6",
+    "dsh": ">=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-0 <0.2.4-0 || >=0.3.0-0 <0.3.1-0 || >=0.3.1-0 <0.4.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "compatibility": {
+      "dsh": ">=0.2.2-rc.5 <0.2.3-0 || >=0.2.3-0 <0.2.4-0 || >=0.3.0-0 <0.3.1-0 || >=0.3.1-0 <0.4.0-0",
+      "dshReleases": {
+        "0.2.2-rc.5": "compatible",
+        "0.3.0-rc.1": "compatible",
+        "0.3.0-rc.2": "compatible",
+        "0.2.3-alpha.4": "compatible"
+      }
+    },
+    "catalog": {
+      "category": "interface",
+      "summary": {
+        "en": "Session replay and cost hotspots (codename Blackbox): rebuild a session as a timeline — what ran, what it cost, whether it failed — with cost hotspots by tool and model.",
+        "zh": "会话回放与成本热点（代号 Blackbox）：把一次会话还原成时间轴——做了什么、花了多少、成没成，并按工具与模型标出成本热点。只记结构，不记内容。"
+      },
+      "capabilities": [
+        "session",
+        "fs",
+        "local-endpoint",
+        "dsh-client-ui-sidebar-right"
+      ]
+    }
+  },
+  "exports": {
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dependencies": {
+    "@lingda-ai/dsh-plugin-replay": "^0.1.21"
+  }
+}
